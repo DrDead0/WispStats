@@ -1,0 +1,45 @@
+# Go binaries & build output
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+bin/
+dist/
+wispstats
+server
+
+# Go test & coverage files
+*.test
+*.out
+coverage.html
+
+# Go workspace
+go.work
+go.work.sum
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Local Docker / K8s overrides
+docker-compose.override.yml
+k8s/*secret*.yaml
+!k8s/*secret*.example.yaml
+
+# Logs & temp files
+*.log
+tmp/
+
+# Editors & IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS files
+.DS_Store
+Thumbs.db
