@@ -1,4 +1,15 @@
-# WispStats
+<div align="center">
+  <h1>WispStats</h1>
+  <p><strong>Lightweight, privacy-first web analytics engine written in Go.</strong></p>
+  <p>Zero cookies. Sub-millisecond ingestion. Self-hostable anywhere.</p>
+
+  <p>
+    <a href="#features">Features</a> •
+    <a href="#architecture">Architecture</a> •
+    <a href="#quick-start">Quick Start</a> •
+    <a href="#api-reference">API</a> •
+    <a href="#deployment">Deployment</a>
+  </p>
 
   <p>
     <img src="https://img.shields.io/badge/Go-1.25+-00ADD8?style=flat-square&logo=go&logoColor=white" alt="Go" />
@@ -12,16 +23,17 @@
 
 ---
 
-## Why WispStats?
+## Overview
 
-Modern web analytics tools are often heavy, invasive, and expensive to scale. **SkiffStats** strips analytics down to what actually matters:
+**WispStats** is a fast, self-hostable alternative to bloated analytics platforms. Built for developers who want real-time pageviews, referrer tracking, and traffic trends without cookies, heavy client scripts, or vendor lock-in.
 
-- **Privacy by Default:** No cookies, no cross-site tracking, no personal data stored—GDPR/CCPA friendly out of the box.
-- **High-Throughput Ingestion:** Built on Go and Gin with Redis-backed buffering and IP rate limiting to absorb traffic spikes without dropping events.
-- **Fast Aggregations:** Direct, indexed PostgreSQL queries (`pgx/v5`) for instant pageview, referrer, and daily traffic breakdowns.
-- **Single Binary & Cloud-Native:** Compiles to a tiny static binary; ships with Docker Compose for single-node setups and Kubernetes manifests with Horizontal Pod Autoscaling (`HPA`) for production clusters.
+## Features
 
----
+- **Privacy-First by Design:** No cookies, no cross-site tracking, and no PII stored—GDPR and CCPA friendly out of the box.
+- **High-Throughput Ingestion:** Non-blocking Go (Gin) HTTP ingestion backed by Redis buffering and IP-based rate limiting to absorb traffic spikes.
+- **Fast SQL Aggregations:** Direct, indexed PostgreSQL queries via `pgx/v5` (`pgxpool`) with zero ORM overhead.
+- **Cloud-Native & Single Binary:** Compiles to a minimal static binary; ships with Docker Compose for single-node setups and Kubernetes manifests with Horizontal Pod Autoscaling (`HPA`).
+- **Operational Readiness:** Built-in `/healthz` and `/readyz` probes, structured logging, and graceful `SIGTERM` shutdown.
 
 ## Architecture
 
@@ -29,63 +41,61 @@ Modern web analytics tools are often heavy, invasive, and expensive to scale. **
 Client / Tracking Script
          │
          ▼
-  [ Go Ingestion API ] ──► [ Redis ] (Rate Limiting, Event Buffering, Cache)
+  [ Go Ingestion API ] ──► [ Redis ] (IP Rate Limiting, Event Buffering, Stats Cache)
          │
          ▼
    [ PostgreSQL ] (Sites, API Keys, Raw Events, Aggregated Stats)
 ```
 
----
-
 ## Quick Start
 
-### Option 1: Docker Compose (Recommended)
+### Docker Compose (Recommended)
 
 ```bash
-git clone [https://github.com/](https://github.com/)<your-username>/skiffstats.git
-cd skiffstats
+git clone [https://github.com/](https://github.com/)<your-username>/wispstats.git
+cd wispstats
 cp .env.example .env
 docker compose up -d
 ```
 
 The API will be available at `http://localhost:8080`.
 
-### Option 2: Run from Source
+### Build from Source
 
 **Prerequisites:** Go 1.25+, PostgreSQL 16+, Redis 7+
 
 ```bash
-git clone [https://github.com/](https://github.com/)<your-username>/skiffstats.git
-cd skiffstats
+git clone [https://github.com/](https://github.com/)<your-username>/wispstats.git
+cd wispstats
 go mod tidy
 go run cmd/server/main.go
 ```
 
----
-
 ## Configuration
 
-Configure SkiffStats using environment variables (or a `.env` file):
+WispStats is configured via environment variables (or a `.env` file):
 
-| Variable | Default | Description |
-| :--- | :--- | :--- |
-| `PORT` | `8080` | HTTP server port |
-| `DATABASE_URL` | — | PostgreSQL connection string |
-| `REDIS_ADDR` | `localhost:6379` | Redis server address |
-| `RATE_LIMIT_RPM` | `120` | Max ingestion requests per IP per minute |
-
----
+| Variable | Default | Required | Description |
+| :--- | :--- | :---: | :--- |
+| `PORT` | `8080` | No | HTTP server listen port |
+| `DATABASE_URL` | — | Yes | PostgreSQL connection string |
+| `REDIS_ADDR` | `localhost:6379` | No | Redis server address (`host:port`) |
+| `RATE_LIMIT_RPM` | `120` | No | Max ingestion requests per IP per minute |
+| `LOG_LEVEL` | `info` | No | Log verbosity (`debug`, `info`, `warn`, `error`) |
 
 ## API Reference
 
-### Health Check
+| Method | Endpoint | Auth | Description |
+| :--- | :--- | :---: | :--- |
+| `GET` | `/health` | None | Service liveness check |
+| `POST` | `/api/sites` | Admin | Register a new domain and generate an API key |
+| `POST` | `/api/event` | `X-API-Key` | Ingest a pageview or custom event |
+| `GET` | `/api/stats` | `X-API-Key` | Retrieve aggregated site analytics |
 
-```bash
-curl http://localhost:8080/health
-```
+<details>
+<summary><strong>Example Requests (curl)</strong></summary>
 
-### Ingest an Event
-
+#### Ingest an Event
 ```bash
 curl -X POST http://localhost:8080/api/event \
   -H "Content-Type: application/json" \
@@ -97,55 +107,63 @@ curl -X POST http://localhost:8080/api/event \
   }'
 ```
 
-### Query Site Stats
-
+#### Query Site Stats
 ```bash
 curl "http://localhost:8080/api/stats?site_id=example.com&range=7d" \
   -H "X-API-Key: your_site_api_key"
 ```
 
----
+</details>
+
+## Project Structure
+
+```text
+wispstats/
+├── cmd/
+│   └── server/         # Application entrypoint
+├── internal/
+│   ├── handlers/       # HTTP route handlers & validation
+│   ├── middleware/     # API key auth & IP rate limiting
+│   ├── storage/        # PostgreSQL (pgx/v5) & Redis clients
+│   └── models/         # Core domain structs
+├── migrations/         # Raw SQL schema migrations
+├── k8s/                # Kubernetes manifests (Deployment, Service, Ingress, HPA)
+├── Dockerfile          # Multi-stage production build
+└── docker-compose.yml  # Local full-stack environment
+```
 
 ## Deployment
 
 ### Kubernetes
 
-Production manifests (`Deployment`, `Service`, `ConfigMap`, `Secret`, `Ingress`, and `HPA`) are located in the `/k8s` directory:
+Apply the production manifests located in `/k8s`:
 
 ```bash
 kubectl apply -f k8s/
 ```
 
----
+Includes `Deployment`, `Service`, `ConfigMap`, `Secret`, `Ingress`, and `HorizontalPodAutoscaler` (`HPA`) configurations.
+
+## Development & Testing
+
+```bash
+# Run unit tests
+go test -v ./...
+
+# Run load tests (requires k6)
+k6 run scripts/loadtest.js
+```
 
 ## Contributing
 
-Contributions are welcome! Fork the repo, create a feature branch (`git checkout -b feat/your-feature`), commit your changes, and open a Pull Request.
+Contributions are welcome!
+
+1. Fork the repository
+2. Create your feature branch (`git checkout -b feat/your-feature`)
+3. Commit your changes (`git commit -m "feat: add your feature"`)
+4. Push to the branch (`git push origin feat/your-feature`)
+5. Open a Pull Request
 
 ## License
 
-{
-  "site_id": "example.com",
-  "path": "/pricing",
-  "referrer": "[https://google.com](https://google.com)"
-}
-```
-
-## Quick Start
-
-### Prerequisites
-- Go 1.25+
-- Docker & Docker Compose (optional, for full stack)
-
-### Run Locally
-
-```bash
-git clone [https://github.com/](https://github.com/)<your-username>/wispstats.git
-cd wispstats
-go mod tidy
-go run cmd/server/main.go
-```
-
-## License
-
-MIT
+Distributed under the MIT License. See [`LICENSE`](LICENSE) for more information.
