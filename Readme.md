@@ -1,7 +1,4 @@
-<div align="center">
-  <h1>SkiffStats</h1>
-  <p><strong>Fast, privacy-first web analytics engine built in Go.</strong></p>
-  <p>A lightweight, self-hostable alternative to bloated tracking suites—zero cookies, sub-millisecond event ingestion, and minimal resource overhead.</p>
+# WispStats
 
   <p>
     <img src="https://img.shields.io/badge/Go-1.25+-00ADD8?style=flat-square&logo=go&logoColor=white" alt="Go" />
@@ -15,7 +12,7 @@
 
 ---
 
-## Why SkiffStats?
+## Why WispStats?
 
 Modern web analytics tools are often heavy, invasive, and expensive to scale. **SkiffStats** strips analytics down to what actually matters:
 
@@ -127,4 +124,28 @@ Contributions are welcome! Fork the repo, create a feature branch (`git checkout
 
 ## License
 
-Distributed under the MIT License. See `LICENSE` for more information.
+{
+  "site_id": "example.com",
+  "path": "/pricing",
+  "referrer": "[https://google.com](https://google.com)"
+}
+```
+
+## Quick Start
+
+### Prerequisites
+- Go 1.25+
+- Docker & Docker Compose (optional, for full stack)
+
+### Run Locally
+
+```bash
+git clone [https://github.com/](https://github.com/)<your-username>/wispstats.git
+cd wispstats
+go mod tidy
+go run cmd/server/main.go
+```
+
+## License
+
+MIT
