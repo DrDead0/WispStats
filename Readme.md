@@ -1,5 +1,5 @@
 # WispStats
-
+<div align="center">
   <p>
     <img src="https://img.shields.io/badge/Go-1.25+-00ADD8?style=flat-square&logo=go&logoColor=white" alt="Go" />
     <img src="https://img.shields.io/badge/PostgreSQL-16-4169E1?style=flat-square&logo=postgresql&logoColor=white" alt="PostgreSQL" />
@@ -10,7 +10,7 @@
   </p>
 </div>
 
----
+
 
 ## Why WispStats?
 
@@ -21,7 +21,7 @@ Modern web analytics tools are often heavy, invasive, and expensive to scale. **
 - **Fast Aggregations:** Direct, indexed PostgreSQL queries (`pgx/v5`) for instant pageview, referrer, and daily traffic breakdowns.
 - **Single Binary & Cloud-Native:** Compiles to a tiny static binary; ships with Docker Compose for single-node setups and Kubernetes manifests with Horizontal Pod Autoscaling (`HPA`) for production clusters.
 
----
+
 
 ## Architecture
 
@@ -35,7 +35,6 @@ Client / Tracking Script
    [ PostgreSQL ] (Sites, API Keys, Raw Events, Aggregated Stats)
 ```
 
----
 
 ## Quick Start
 
@@ -61,7 +60,7 @@ go mod tidy
 go run cmd/server/main.go
 ```
 
----
+
 
 ## Configuration
 
@@ -74,7 +73,7 @@ Configure SkiffStats using environment variables (or a `.env` file):
 | `REDIS_ADDR` | `localhost:6379` | Redis server address |
 | `RATE_LIMIT_RPM` | `120` | Max ingestion requests per IP per minute |
 
----
+
 
 ## API Reference
 
@@ -104,7 +103,7 @@ curl "http://localhost:8080/api/stats?site_id=example.com&range=7d" \
   -H "X-API-Key: your_site_api_key"
 ```
 
----
+
 
 ## Deployment
 
@@ -116,7 +115,6 @@ Production manifests (`Deployment`, `Service`, `ConfigMap`, `Secret`, `Ingress`,
 kubectl apply -f k8s/
 ```
 
----
 
 ## Contributing
 
