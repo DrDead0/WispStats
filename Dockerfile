@@ -10,7 +10,7 @@ COPY . .
 
 RUN go build -o wispstats ./cmd/server/main.go
 
-EXPOSE 8080 
+EXPOSE 8000 
 
 CMD ["./wispstats"]
 

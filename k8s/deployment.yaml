@@ -1,0 +1,38 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: wispstats-api
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: wispstats-api
+  template:
+    metadata:
+      labels:
+        app: wispstats-api
+    spec:
+      containers:
+        - name: api
+          image: wispstats-api:latest
+          imagePullPolicy: IfNotPresent    # Uses your local Docker image instead of pulling from Docker Hub
+          ports:
+            - containerPort: 8000
+          envFrom:
+            - configMapRef:
+                name: wispstats-configmap
+            - secretRef:
+                name: wispstats-secret
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "64Mi"
+            limits:
+              cpu: "500m"
+              memory: "256Mi"
+          livenessProbe:
+            httpGet:
+              path: /ping
+              port: 8000
+            initialDelaySeconds: 5
+            periodSeconds: 10

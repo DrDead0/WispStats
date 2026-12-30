@@ -1,0 +1,28 @@
+# Git & docs
+.git
+.gitignore
+README.md
+LICENSE
+
+# Docker & Kubernetes files 
+Dockerfile
+docker-compose.yml
+.dockerignore
+k8s/
+
+# Environment variables & local secrets
+.env
+.env.*
+
+# Local compiled binaries & test outputs
+wispstats
+wispstats.exe
+*.exe
+*.test
+*.out
+
+# Editor & OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
